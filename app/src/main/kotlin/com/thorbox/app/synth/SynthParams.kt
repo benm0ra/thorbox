@@ -25,7 +25,8 @@ object SynthId {
     const val GAIN = 22
     const val PENV_AMT = 23; const val PENV_DECAY = 24; const val GLIDE = 25; const val MONO = 26
     const val DRIVE = 27; const val NOISE = 28
-    const val COUNT = 29
+    const val UNISON = 29; const val SPREAD = 30; const val FILTER_TYPE = 31; const val SUB = 32; const val CHORUS = 33
+    const val COUNT = 34
 }
 
 /** One knob: normalized 0..1 position ↔ patch field, with a display string. */
@@ -37,7 +38,11 @@ class Knob(
     val format: (SynthPatch) -> String,
 )
 
-enum class SynthPage(val label: String) { OSC("OSC"), FILTER("FILTER"), AMP("AMP"), FENV("F·ENV"), LFO("LFO"), PITCH("PITCH"), VOICE("VOICE") }
+// New pages go at the end: automation lanes are saved by page index.
+enum class SynthPage(val label: String) { OSC("OSC"), FILTER("FILTER"), AMP("AMP"), FENV("F·ENV"), LFO("LFO"), PITCH("PITCH"), VOICE("VOICE"), WIDE("WIDE") }
+
+/** The filter's kinds, in engine order (synth::FilterKind). */
+val FILTER_TYPES = listOf("LP12", "LP24", "HP", "BP", "NOTCH")
 
 object SynthParams {
     // ---- curves (normalized ↔ physical) ----
@@ -109,6 +114,16 @@ object SynthParams {
             Knob("DRIVE", EncoderColor.WHITE, { it.voice.drive }, { p, n -> p.copy(voice = p.voice.copy(drive = n)) }, { pct(it.voice.drive) }),
             Knob("NOISE", EncoderColor.ORANGE, { it.voice.noise }, { p, n -> p.copy(voice = p.voice.copy(noise = n)) }, { pct(it.voice.noise) }),
         ),
+        SynthPage.WIDE to listOf(
+            Knob("UNISON", EncoderColor.BLUE, { (it.voice.unison - 1) / 3f },
+                { p, n -> p.copy(voice = p.voice.copy(unison = 1 + (n * 3f).roundToInt().coerceIn(0, 3))) },
+                { if (it.voice.unison <= 1) "OFF" else "×${it.voice.unison}" }),
+            Knob("SPREAD", EncoderColor.GREEN, { it.voice.spread }, { p, n -> p.copy(voice = p.voice.copy(spread = n)) }, { pct(it.voice.spread) }),
+            Knob("CHORUS", EncoderColor.WHITE, { it.voice.chorus }, { p, n -> p.copy(voice = p.voice.copy(chorus = if (n < 0.02f) 0f else n)) },
+                { if (it.voice.chorus <= 0f) "OFF" else pct(it.voice.chorus) }),
+            Knob("SUB", EncoderColor.ORANGE, { it.voice.sub }, { p, n -> p.copy(voice = p.voice.copy(sub = if (n < 0.02f) 0f else n)) },
+                { if (it.voice.sub <= 0f) "OFF" else pct(it.voice.sub) }),
+        ),
     )
 
     private fun adsrKnobs(amp: Boolean): List<Knob> {
@@ -153,6 +168,11 @@ object SynthParams {
         out[SynthId.MONO] = if (p.voice.mono) 1f else 0f
         out[SynthId.DRIVE] = p.voice.drive.coerceIn(0f, 1f)
         out[SynthId.NOISE] = p.voice.noise.coerceIn(0f, 1f)
+        out[SynthId.UNISON] = p.voice.unison.coerceIn(1, 4).toFloat()
+        out[SynthId.SPREAD] = p.voice.spread.coerceIn(0f, 1f)
+        out[SynthId.FILTER_TYPE] = p.voice.filterType.coerceIn(0, 4).toFloat()
+        out[SynthId.SUB] = p.voice.sub.coerceIn(0f, 1f)
+        out[SynthId.CHORUS] = p.voice.chorus.coerceIn(0f, 1f)
     }
 
     /** Same morph as the C++ oscillator (without band-limiting), for drawing. t in [0,1). */

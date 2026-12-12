@@ -9,6 +9,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,18 +73,24 @@ fun SynthScreen(state: AppState) {
 
         // ---- header ----
         Row(Modifier.fillMaxWidth().height(Heights.header).glass(state, 12.dp).padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (LocalWide.current) SectionTag(state, Section.SYNTH)
+            // the page tabs scroll sideways when the screen is narrow, so the buttons after them always fit
+            Row(Modifier.weight(1f).fillMaxHeight().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
             SynthPage.entries.forEach { p ->
                 val on = p == page
                 Box(Modifier.fillMaxHeight().clip(RoundedCornerShape(5.dp))
                     .background(if (on) Tb.TabOn else Tb.Panel)
                     .navClickable(label = p.label) { state.synthPage.value = p }
-                    .padding(horizontal = 9.dp), contentAlignment = Alignment.Center) {
-                    Text(p.label, color = if (on) Tb.OnText else Tb.Muted, fontWeight = FontWeight.Black, fontSize = 12.sp, letterSpacing = 1.sp, maxLines = 1, softWrap = false)
+                    .padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
+                    Text(p.label, color = if (on) Tb.OnText else Tb.Muted, fontWeight = FontWeight.Black, fontSize = 11.sp, letterSpacing = 0.5.sp, maxLines = 1, softWrap = false)
                 }
             }
-            Box(Modifier.weight(1f))
+            }
+            // FILTER: the filter's kind (LP12 → LP24 → HP → BP → NOTCH)
+            if (page == SynthPage.FILTER) HwButton(com.thorbox.app.synth.FILTER_TYPES[patch.voice.filterType.coerceIn(0, 4)], Modifier.fillMaxHeight().padding(vertical = 5.dp),
+                minHeight = 30.dp, fontSize = 11, hPad = 8.dp, accent = Ice.orange, active = patch.voice.filterType != 0) { state.cycleFilterType() }
             // The sound dice lives in the preset bar below; this one rolls the track's NOTES (same as on STEPS).
             Box(Modifier.fillMaxHeight().padding(vertical = 5.dp)) { Row { PatternDice(state, state.groove.synthT, height = 34.dp, fontSize = 11) } }
         }
@@ -125,6 +133,7 @@ fun SynthScreen(state: AppState) {
                                 SynthPage.LFO -> LfoViz(patch, state.telemetry, m)
                                 SynthPage.PITCH -> PitchViz(patch, state.telemetry, m)
                                 SynthPage.VOICE -> VoiceViz(patch, state.telemetry, m)
+                                SynthPage.WIDE -> WideViz(patch, state.telemetry, m)
                             }
                         }
                         // Focus readout for the encoder being turned
@@ -220,7 +229,7 @@ fun pageColor(p: SynthPage) = when (p) {
     SynthPage.OSC, SynthPage.PITCH -> Ice.blue
     SynthPage.FILTER, SynthPage.VOICE -> Ice.orange
     SynthPage.AMP, SynthPage.FENV -> Ice.green
-    SynthPage.LFO -> Ice.white
+    SynthPage.LFO, SynthPage.WIDE -> Ice.white
 }
 
 /** Status line: PAGE · page dots · track · voice LEDs. */

@@ -108,6 +108,9 @@ class MainActivity : ComponentActivity() {
         if (i?.getBooleanExtra("recstop", false) == true && state.mic.recording.value) state.toggleMicRecording()
         i?.getStringExtra("levels")?.let { m -> com.thorbox.app.levels.LevelMode.entries.firstOrNull { it.name == m }?.let(state::setLevels) }
         if (i?.hasExtra("fxxy") == true) state.groove.fxXyMode.value = i.getBooleanExtra("fxxy", false)
+        // CI: a synth page (OSC … WIDE) and a factory sound by name
+        i?.getStringExtra("synthpage")?.let { n -> com.thorbox.app.synth.SynthPage.entries.firstOrNull { it.name == n }?.let { state.synthPage.value = it } }
+        i?.getStringExtra("synthpreset")?.let { n -> com.thorbox.model.FactoryPresets.synth.firstOrNull { it.name == n.replace('_', ' ') }?.let(state::loadSynthPreset) }
         // CI: the KEYS deck's CHORDS layout; chordkey = hold that key (0..11, −1 lets go), chordtype / chordext = buttons
         if (i?.hasExtra("chords") == true) state.chords.layoutChords.value = i.getBooleanExtra("chords", false)
         if (i?.hasExtra("chordtype") == true) i.getIntExtra("chordtype", -1).let { t -> state.chords.setTypes(com.thorbox.app.groove.ChordType.entries.getOrNull(t)?.let { listOf(it) } ?: emptyList()) }

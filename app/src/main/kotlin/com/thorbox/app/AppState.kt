@@ -522,6 +522,13 @@ class AppState(private val app: Application) {
 
     // ================= Synth =================
 
+    /** FILTER page: the next kind of filter (LP12 → LP24 → HP → BP → NOTCH). Undoable like a preset change. */
+    fun cycleFilterType() {
+        val v = _patch.value.voice
+        applyPatch(_patch.value.copy(voice = v.copy(filterType = (v.filterType + 1) % com.thorbox.app.synth.FILTER_TYPES.size)))
+        com.thorbox.app.ui.Info.show("FILTER " + com.thorbox.app.synth.FILTER_TYPES[_patch.value.voice.filterType])
+    }
+
     fun knobValue(page: SynthPage, i: Int): Float = SynthParams.pages.getValue(page)[i].get(_patch.value)
 
     fun setKnob(page: SynthPage, i: Int, n: Float) {

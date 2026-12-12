@@ -42,15 +42,18 @@ object FactoryPresets {
 
         // ---------------- BASS ----------------
         preset(SynthCategory.BASS, patch("ACID LINE", SAW, SQR, o1 = -1, o2 = -1, mix = 0f, cutoff = 280f, reso = 0.82f, fenv = 0.65f, keyTrack = 0.3f,
-            amp = Adsr(1f, 250f, 0.7f, 60f), fe = Adsr(1f, 180f, 0f, 120f), voice = VoiceMod(glideMs = 60f, mono = true, drive = 0.45f))),
+            amp = Adsr(1f, 250f, 0.7f, 60f), fe = Adsr(1f, 180f, 0f, 120f), voice = VoiceMod(filterType = 1, glideMs = 60f, mono = true, drive = 0.45f))),
         preset(SynthCategory.BASS, patch("REESE", SAW, SAW, o1 = -1, o2 = -1, detune = 18f, mix = 0.5f, cutoff = 900f, reso = 0.2f, fenv = 0.1f,
             amp = Adsr(5f, 300f, 1f, 180f), lfo = Lfo(LfoShape.TRIANGLE, 0.3f, LfoTarget.CUTOFF, 0.25f), gain = -10f,
-            voice = VoiceMod(glideMs = 40f, mono = true, drive = 0.3f))),
+            voice = VoiceMod(unison = 2, spread = 0.35f, sub = 0.35f, glideMs = 40f, mono = true, drive = 0.3f))),
         preset(SynthCategory.BASS, patch("SUB SINE", SIN, SIN, o1 = -1, o2 = -1, cutoff = 600f, reso = 0f, keyTrack = 0f,
             amp = Adsr(3f, 200f, 1f, 120f), gain = -6f, voice = VoiceMod(mono = true, drive = 0.05f))),
+        preset(SynthCategory.BASS, patch("BIG SUB", SAW, SQR, o1 = -1, o2 = -1, detune = 6f, mix = 0.3f, cutoff = 420f, reso = 0.25f, fenv = 0.3f, keyTrack = 0.2f,
+            amp = Adsr(2f, 400f, 0.85f, 160f), fe = Adsr(1f, 220f, 0.1f, 150f), gain = -10f,
+            voice = VoiceMod(filterType = 1, sub = 0.8f, glideMs = 30f, mono = true, drive = 0.25f))),
         preset(SynthCategory.BASS, patch("WOBBLE", SAW, SQR, o1 = -1, o2 = -1, detune = 10f, mix = 0.4f, cutoff = 400f, reso = 0.55f,
             amp = Adsr(2f, 300f, 1f, 150f), lfo = Lfo(LfoShape.SINE, 4f, LfoTarget.CUTOFF, 0.75f), gain = -10f,
-            voice = VoiceMod(mono = true, drive = 0.5f))),
+            voice = VoiceMod(filterType = 1, sub = 0.3f, mono = true, drive = 0.5f))),
         preset(SynthCategory.BASS, patch("RUBBER", 0.85f, SIN, o1 = -1, o2 = -1, mix = 0.25f, cutoff = 500f, reso = 0.45f, fenv = 0.55f,
             amp = Adsr(1f, 350f, 0.2f, 80f), fe = Adsr(1f, 120f, 0f, 100f), voice = VoiceMod(glideMs = 25f, mono = true, drive = 0.2f))),
         preset(SynthCategory.BASS, patch("GROWL", SAW, SQR, o1 = -1, o2 = 0, detune = -12f, mix = 0.45f, cutoff = 700f, reso = 0.6f, fenv = 0.3f,
@@ -59,7 +62,7 @@ object FactoryPresets {
 
         // ---------------- LEAD ----------------
         preset(SynthCategory.LEAD, patch("SUPERSAW", SAW, SAW, detune = 22f, mix = 0.5f, cutoff = 6000f, reso = 0.15f, fenv = 0.2f,
-            amp = Adsr(8f, 400f, 0.85f, 350f), lfo = Lfo(LfoShape.TRIANGLE, 0.25f, LfoTarget.PITCH, 0.05f), gain = -12f)),
+            amp = Adsr(8f, 400f, 0.85f, 350f), lfo = Lfo(LfoShape.TRIANGLE, 0.25f, LfoTarget.PITCH, 0.05f), gain = -12f, voice = VoiceMod(unison = 4, spread = 0.7f, chorus = 0.3f))),
         preset(SynthCategory.LEAD, patch("SQUARE LEAD", SQR, SQR, o2 = 1, detune = 5f, mix = 0.3f, cutoff = 3500f, reso = 0.3f,
             amp = Adsr(3f, 200f, 0.9f, 200f), lfo = Lfo(LfoShape.SINE, 5.5f, LfoTarget.PITCH, 0.12f), gain = -12f,
             voice = VoiceMod(glideMs = 50f, mono = true))),
@@ -73,16 +76,16 @@ object FactoryPresets {
 
         // ---------------- KEYS ----------------
         preset(SynthCategory.KEYS, patch("E-PIANO", SIN, TRI, o2 = 1, detune = 4f, mix = 0.25f, cutoff = 3500f, reso = 0.05f, fenv = 0.25f, keyTrack = 0.6f,
-            amp = Adsr(2f, 1800f, 0.25f, 400f), fe = Adsr(1f, 600f, 0.1f, 400f), lfo = Lfo(LfoShape.SINE, 4.5f, LfoTarget.AMP, 0.15f))),
+            amp = Adsr(2f, 1800f, 0.25f, 400f), fe = Adsr(1f, 600f, 0.1f, 400f), lfo = Lfo(LfoShape.SINE, 4.5f, LfoTarget.AMP, 0.15f), voice = VoiceMod(chorus = 0.35f))),
         preset(SynthCategory.KEYS, patch("UPRIGHT", TRI, SAW, o2 = 1, mix = 0.15f, cutoff = 2600f, reso = 0.05f, fenv = 0.35f, keyTrack = 0.8f,
             amp = Adsr(1f, 2600f, 0f, 350f), fe = Adsr(1f, 500f, 0f, 300f), voice = VoiceMod(drive = 0.1f))),
         preset(SynthCategory.KEYS, patch("LOFI KEYS", TRI, SIN, detune = 9f, mix = 0.4f, cutoff = 1800f, reso = 0.1f, fenv = 0.1f,
             amp = Adsr(3f, 1400f, 0.3f, 500f), lfo = Lfo(LfoShape.TRIANGLE, 0.7f, LfoTarget.PITCH, 0.08f),
-            voice = VoiceMod(drive = 0.2f, noise = 0.04f))),
+            voice = VoiceMod(chorus = 0.45f, drive = 0.2f, noise = 0.04f))),
         preset(SynthCategory.KEYS, patch("ORGAN", SIN, SIN, o2 = 1, mix = 0.45f, cutoff = 6000f, reso = 0f,
             amp = Adsr(5f, 10f, 1f, 60f), lfo = Lfo(LfoShape.SINE, 6f, LfoTarget.AMP, 0.2f), gain = -11f)),
         preset(SynthCategory.KEYS, patch("RAVE STAB", SAW, SAW, detune = 12f, mix = 0.5f, cutoff = 1200f, reso = 0.3f, fenv = 0.6f,
-            amp = Adsr(1f, 350f, 0f, 200f), fe = Adsr(1f, 200f, 0f, 150f), gain = -12f)),
+            amp = Adsr(1f, 350f, 0f, 200f), fe = Adsr(1f, 200f, 0f, 150f), gain = -12f, voice = VoiceMod(unison = 3, spread = 0.5f))),
 
         // ---------------- PLUCK ----------------
         preset(SynthCategory.PLUCK, patch("TRAP BELL", SIN, TRI, o2 = 2, mix = 0.35f, cutoff = 8000f, reso = 0f,
@@ -90,16 +93,22 @@ object FactoryPresets {
         preset(SynthCategory.PLUCK, patch("KALIMBA", SIN, SQR, o2 = 2, mix = 0.12f, cutoff = 3000f, reso = 0.1f, fenv = 0.3f,
             amp = Adsr(1f, 600f, 0f, 400f), fe = Adsr(1f, 60f, 0f, 60f), voice = VoiceMod(pitchEnvSemis = 0.6f, pitchEnvDecayMs = 20f))),
         preset(SynthCategory.PLUCK, patch("HOUSE PLUCK", SAW, SQR, detune = 6f, mix = 0.3f, cutoff = 600f, reso = 0.35f, fenv = 0.7f,
-            amp = Adsr(1f, 280f, 0f, 200f), fe = Adsr(1f, 140f, 0f, 100f), gain = -10f)),
+            amp = Adsr(1f, 280f, 0f, 200f), fe = Adsr(1f, 140f, 0f, 100f), gain = -10f, voice = VoiceMod(chorus = 0.3f))),
 
         // ---------------- PAD ----------------
+        preset(SynthCategory.PLUCK, patch("THIN PLUCK", SAW, SQR, detune = 9f, mix = 0.4f, cutoff = 900f, reso = 0.35f, fenv = 0.25f,
+            amp = Adsr(1f, 320f, 0f, 260f), fe = Adsr(1f, 200f, 0f, 200f), gain = -9f,
+            voice = VoiceMod(filterType = 2, unison = 2, spread = 0.6f, chorus = 0.25f))),
         preset(SynthCategory.PAD, patch("WARM PAD", SAW, SAW, detune = 14f, mix = 0.5f, cutoff = 1100f, reso = 0.15f, fenv = 0.15f,
             amp = Adsr(900f, 1500f, 0.85f, 2000f), fe = Adsr(900f, 2000f, 0.6f, 2000f),
-            lfo = Lfo(LfoShape.TRIANGLE, 0.2f, LfoTarget.CUTOFF, 0.2f), gain = -13f)),
+            lfo = Lfo(LfoShape.TRIANGLE, 0.2f, LfoTarget.CUTOFF, 0.2f), gain = -13f, voice = VoiceMod(unison = 3, spread = 0.6f, chorus = 0.6f))),
         preset(SynthCategory.PAD, patch("GLASS PAD", TRI, SIN, o2 = 1, mix = 0.4f, cutoff = 5000f, reso = 0.1f,
-            amp = Adsr(1200f, 1000f, 1f, 2500f), lfo = Lfo(LfoShape.SINE, 0.3f, LfoTarget.SHAPE, 0.4f), gain = -12f)),
+            amp = Adsr(1200f, 1000f, 1f, 2500f), lfo = Lfo(LfoShape.SINE, 0.3f, LfoTarget.SHAPE, 0.4f), gain = -12f, voice = VoiceMod(unison = 2, spread = 0.5f, chorus = 0.45f))),
 
         // ---------------- WEIRD ----------------
+        preset(SynthCategory.PAD, patch("JUNO STRINGS", SAW, SAW, detune = 8f, mix = 0.5f, cutoff = 2600f, reso = 0.05f, fenv = 0.05f,
+            amp = Adsr(450f, 1200f, 0.9f, 1400f), fe = Adsr(600f, 1500f, 0.7f, 1500f), gain = -13f,
+            voice = VoiceMod(unison = 2, spread = 0.45f, chorus = 1f))),
         preset(SynthCategory.WEIRD, patch("LASER", SIN, SIN, cutoff = 12000f, reso = 0f, keyTrack = 0f,
             amp = Adsr(1f, 300f, 0f, 100f), voice = VoiceMod(pitchEnvSemis = 48f, pitchEnvDecayMs = 90f))),
         preset(SynthCategory.WEIRD, patch("ROBOT", SQR, SQR, o2 = -1, mix = 0.4f, cutoff = 900f, reso = 0.7f,
@@ -113,13 +122,16 @@ object FactoryPresets {
             voice = VoiceMod(noise = 0.5f, drive = 0.4f))),
         preset(SynthCategory.WEIRD, patch("ALIEN CHOIR", SAW, TRI, detune = 35f, mix = 0.5f, cutoff = 1500f, reso = 0.5f, fenv = 0.3f,
             amp = Adsr(700f, 800f, 0.9f, 1800f), fe = Adsr(600f, 1000f, 0.5f, 1500f),
-            lfo = Lfo(LfoShape.SINE, 6.5f, LfoTarget.SHAPE, 0.6f), gain = -13f, voice = VoiceMod(glideMs = 200f))),
+            lfo = Lfo(LfoShape.SINE, 6.5f, LfoTarget.SHAPE, 0.6f), gain = -13f, voice = VoiceMod(unison = 3, spread = 0.7f, chorus = 0.4f, glideMs = 200f))),
         preset(SynthCategory.WEIRD, patch("WIND", SIN, SIN, mix = 0f, cutoff = 900f, reso = 0.8f, keyTrack = 1f,
             amp = Adsr(1500f, 500f, 1f, 3000f), lfo = Lfo(LfoShape.SINE, 0.15f, LfoTarget.CUTOFF, 0.7f), gain = -10f,
             voice = VoiceMod(noise = 1f))),
+        preset(SynthCategory.WEIRD, patch("NOTCH SWEEP", SAW, SAW, detune = 12f, mix = 0.5f, cutoff = 1200f, reso = 0.55f,
+            amp = Adsr(300f, 1000f, 0.9f, 1500f), lfo = Lfo(LfoShape.TRIANGLE, 0.15f, LfoTarget.CUTOFF, 0.6f), gain = -12f,
+            voice = VoiceMod(filterType = 4, unison = 3, spread = 0.7f, chorus = 0.3f))),
         preset(SynthCategory.WEIRD, patch("HOOVER", SAW, SAW, o2 = -1, detune = -30f, mix = 0.5f, cutoff = 3000f, reso = 0.2f,
             amp = Adsr(5f, 400f, 0.9f, 300f), lfo = Lfo(LfoShape.SINE, 4.5f, LfoTarget.PITCH, 0.3f), gain = -12f,
-            voice = VoiceMod(pitchEnvSemis = -12f, pitchEnvDecayMs = 150f, glideMs = 120f, mono = true, drive = 0.4f))),
+            voice = VoiceMod(unison = 4, spread = 0.85f, chorus = 0.5f, pitchEnvSemis = -12f, pitchEnvDecayMs = 150f, glideMs = 120f, mono = true, drive = 0.4f))),
     )
 
     // ---------------- Drum kits ----------------

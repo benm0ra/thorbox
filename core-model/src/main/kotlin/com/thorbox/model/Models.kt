@@ -156,6 +156,12 @@ data class VoiceMod(
     val mono: Boolean = false,         // last-note priority; legato when glide > 0
     val drive: Float = 0f,             // 0..1
     val noise: Float = 0f,             // 0..1
+    // the big-sound pass (0.9): defaults keep older patches sounding exactly the same
+    val unison: Int = 1,               // 1..4 oscillator pairs per note
+    val spread: Float = 0f,            // 0..1 unison detune + stereo width
+    val filterType: Int = 0,           // 0 LP12, 1 LP24, 2 HP, 3 BP, 4 NOTCH
+    val sub: Float = 0f,               // 0..1 square an octave under osc 1
+    val chorus: Float = 0f,            // 0..1 Juno-style stereo chorus
 )
 
 // ---------- Drum synth ----------

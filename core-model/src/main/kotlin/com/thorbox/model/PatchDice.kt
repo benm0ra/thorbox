@@ -42,19 +42,19 @@ object PatchDice {
                 oscMix = f(0f, 0.6f), cutoffHz = log(180f, 1500f), resonance = f(0f, 0.8f), filterEnvAmount = f(0.1f, 0.7f), keyTracking = f(0.2f, 0.6f),
                 ampEnv = Adsr(f(1f, 5f), log(150f, 600f), f(0.2f, 1f), log(50f, 250f)), filterEnv = Adsr(1f, log(80f, 500f), f(0f, 0.3f), log(60f, 300f)),
                 lfo = lfo(0.5f), gainDb = -10f,
-                voice = VoiceMod(glideMs = if (chance(0.5f)) log(20f, 100f) else 0f, mono = chance(0.85f), drive = f(0f, 0.7f)))
+                voice = VoiceMod(sub = if (chance(0.4f)) f(0.2f, 0.7f) else 0f, filterType = if (chance(0.35f)) 1 else 0, glideMs = if (chance(0.5f)) log(20f, 100f) else 0f, mono = chance(0.85f), drive = f(0f, 0.7f)))
             SynthCategory.LEAD -> SynthPatch(
                 osc1 = Oscillator(shape(0.666f, 1f)), osc2 = Oscillator(shape(0.666f, 1f, 0.333f), r.nextInt(2), f(-25f, 25f)),
                 oscMix = f(0.1f, 0.6f), cutoffHz = log(1500f, 9000f), resonance = f(0f, 0.6f), filterEnvAmount = f(0f, 0.5f),
                 ampEnv = Adsr(f(1f, 20f), log(150f, 800f), f(0.6f, 1f), log(100f, 500f)),
                 lfo = if (chance(0.6f)) Lfo(LfoShape.SINE, f(4.5f, 6.5f), LfoTarget.PITCH, f(0.05f, 0.18f)) else lfo(0.4f), gainDb = -12f,
-                voice = VoiceMod(glideMs = if (chance(0.5f)) log(20f, 120f) else 0f, mono = chance(0.6f), drive = f(0f, 0.6f)))
+                voice = VoiceMod(unison = if (chance(0.5f)) 2 + r.nextInt(3) else 1, spread = f(0.3f, 0.8f), chorus = if (chance(0.3f)) f(0.2f, 0.6f) else 0f, glideMs = if (chance(0.5f)) log(20f, 120f) else 0f, mono = chance(0.6f), drive = f(0f, 0.6f)))
             SynthCategory.KEYS -> SynthPatch(
                 osc1 = Oscillator(shape(0f, 0.333f, 0.666f)), osc2 = Oscillator(shape(0f, 0.333f), r.nextInt(3) - (if (chance(0.2f)) 1 else 0), f(-10f, 10f)),
                 oscMix = f(0.1f, 0.5f), cutoffHz = log(1200f, 6000f), resonance = f(0f, 0.3f), filterEnvAmount = f(0f, 0.4f), keyTracking = f(0.4f, 0.9f),
                 ampEnv = Adsr(f(1f, 6f), log(600f, 3000f), f(0f, 0.5f), log(200f, 700f)), filterEnv = Adsr(1f, log(200f, 900f), f(0f, 0.3f), 300f),
                 lfo = if (chance(0.5f)) Lfo(LfoShape.SINE, f(3f, 6f), LfoTarget.AMP, f(0.05f, 0.25f)) else lfoNone, gainDb = -10f,
-                voice = VoiceMod(drive = f(0f, 0.3f), noise = if (chance(0.3f)) f(0f, 0.08f) else 0f))
+                voice = VoiceMod(chorus = if (chance(0.6f)) f(0.2f, 0.6f) else 0f, drive = f(0f, 0.3f), noise = if (chance(0.3f)) f(0f, 0.08f) else 0f))
             SynthCategory.PLUCK -> SynthPatch(
                 osc1 = Oscillator(shape(0f, 0.666f, 1f)), osc2 = Oscillator(shape(0f, 0.333f, 1f), r.nextInt(3), f(-8f, 8f)),
                 oscMix = f(0f, 0.5f), cutoffHz = log(400f, 5000f), resonance = f(0f, 0.5f), filterEnvAmount = f(0.2f, 0.8f),
@@ -66,7 +66,7 @@ object PatchDice {
                 ampEnv = Adsr(log(300f, 2500f), log(800f, 3000f), f(0.6f, 1f), log(1000f, 4000f)), filterEnv = Adsr(log(300f, 2000f), 1500f, 0.6f, 2000f),
                 lfo = Lfo(LfoShape.entries.random(r).let { if (it == LfoShape.SQUARE) LfoShape.TRIANGLE else it }, log(0.1f, 1f),
                     listOf(LfoTarget.CUTOFF, LfoTarget.SHAPE, LfoTarget.PITCH).random(r), f(0.1f, 0.4f)), gainDb = -13f,
-                voice = VoiceMod(glideMs = if (chance(0.3f)) log(50f, 400f) else 0f, noise = if (chance(0.3f)) f(0f, 0.15f) else 0f))
+                voice = VoiceMod(unison = 1 + r.nextInt(4), spread = f(0.3f, 0.9f), chorus = if (chance(0.7f)) f(0.3f, 1f) else 0f, filterType = if (chance(0.15f)) 4 else 0, glideMs = if (chance(0.3f)) log(50f, 400f) else 0f, noise = if (chance(0.3f)) f(0f, 0.15f) else 0f))
             SynthCategory.WEIRD -> SynthPatch(
                 osc1 = Oscillator(f(0f, 1f), r.nextInt(3) - 1), osc2 = Oscillator(f(0f, 1f), r.nextInt(4) - 2, f(-60f, 60f)),
                 oscMix = f(0f, 1f), cutoffHz = log(300f, 12000f), resonance = f(0f, 0.9f), filterEnvAmount = f(-0.8f, 0.8f), keyTracking = f(0f, 1f),

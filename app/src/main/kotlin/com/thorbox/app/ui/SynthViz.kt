@@ -406,15 +406,16 @@ fun VoiceViz(patch: SynthPatch, tel: SynthTelemetry, modifier: Modifier) {
             if (g > 0f) drawLine(Ice.blue.copy(alpha = 0.45f), a, p, 4.dp.toPx(), cap = StrokeCap.Round)
             drawCircle(Ice.blue, 8.dp.toPx(), p)
         }
-        // MONO / POLY (green, top-right): one big voice, or eight small ones lit by activity.
+        // MONO / POLY (green, top-right): one big voice, or sixteen small ones lit by activity.
         run {
             val cx = cw + cw / 2f; val cy = ch / 2f
             if (patch.voice.mono) {
                 drawCircle(Ice.green.copy(alpha = 0.25f + 0.75f * tel.ampLevel), ch * 0.28f, Offset(cx, cy))
                 drawCircle(Ice.green, ch * 0.28f, Offset(cx, cy), style = Stroke(3.dp.toPx()))
-            } else for (i in 0 until 8) {
-                val x = cw + pad * 2 + (cw - pad * 4) * (i + 0.5f) / 8f
-                drawCircle(if (i < tel.activeVoices) Ice.green else Tb.Raised, min(ch * 0.12f, (cw - pad * 4) / 20f), Offset(x, cy))
+            } else for (i in 0 until 16) {
+                val x = cw + pad * 2 + (cw - pad * 4) * ((i % 8) + 0.5f) / 8f
+                val y = cy + (if (i < 8) -1f else 1f) * min(ch * 0.14f, (cw - pad * 4) / 16f)
+                drawCircle(if (i < tel.activeVoices) Ice.green else Tb.Raised, min(ch * 0.1f, (cw - pad * 4) / 22f), Offset(x, y))
             }
         }
         // DRIVE (white, bottom-left): a sine through the engine's clip curve.
@@ -454,3 +455,65 @@ fun VoiceViz(patch: SynthPatch, tel: SynthTelemetry, modifier: Modifier) {
 private fun vStroke(w: Float) =
     if (Tb.palette.phosphor) Stroke(w, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, w * 1.9f)))
     else Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round)
+
+/**
+ * WIDE page: UNISON (blue, top-left) stacks waves that fan apart as SPREAD (green, top-right) pushes
+ * them across the stereo field; CHORUS (white, bottom-left) is two slow, swaying copies; SUB (orange,
+ * bottom-right) is the big square wave an octave down.
+ */
+@Composable
+fun WideViz(patch: SynthPatch, tel: SynthTelemetry, modifier: Modifier) {
+    val path = remember { Path() }
+    Canvas(modifier) {
+        tel.frame.longValue
+        dotGrid(24.dp.toPx())
+        val w = size.width; val h = size.height
+        val t = tel.timeSec
+        val pad = 10.dp.toPx()
+        val cw = w / 2f; val ch = h / 2f
+        val u = patch.voice.unison.coerceIn(1, 4)
+        val spread = patch.voice.spread
+        val stroke = Stroke(2.dp.toPx(), cap = StrokeCap.Round)
+        fun wave(x0: Float, x1: Float, cy: Float, amp: Float, cycles: Float, phase: Float, color: Color, shape: Float = 0.66f) {
+            path.reset()
+            val steps = 64
+            for (i in 0..steps) {
+                val f = i / steps.toFloat()
+                val v = SynthParams.shapeSample(shape, ((f * cycles + phase) % 1f + 1f) % 1f)
+                val x = x0 + (x1 - x0) * f; val y = cy - v * amp
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            drawPath(path, color, style = stroke)
+        }
+        // UNISON: one wave per oscillator pair, drifting apart with the spread's detune
+        for (k in 0 until u) {
+            val pos = if (u == 1) 0f else k / (u - 1f) * 2f - 1f
+            val drift = pos * (0.15f + spread) * t * 0.6f
+            wave(pad, cw - pad, ch * 0.5f + pos * ch * 0.08f, ch * 0.28f, 2f, drift, Ice.blue.copy(alpha = if (k == 0) 1f else 0.6f), patch.osc1.shape)
+        }
+        // SPREAD: the voices as dots across a left–right field
+        run {
+            val cx = cw + cw / 2f; val cy = ch / 2f; val half = cw / 2f - pad * 2
+            drawLine(Tb.Raised, Offset(cx - half, cy), Offset(cx + half, cy), 2f)
+            drawCircle(Tb.Muted, 2.5.dp.toPx(), Offset(cx - half, cy)); drawCircle(Tb.Muted, 2.5.dp.toPx(), Offset(cx + half, cy))
+            for (k in 0 until u) {
+                val pos = if (u == 1) 0f else k / (u - 1f) * 2f - 1f
+                val x = cx + pos * spread * half
+                drawCircle(Ice.green.copy(alpha = 0.35f + 0.65f * tel.ampLevel.coerceIn(0f, 1f)), 7.dp.toPx(), Offset(x, cy))
+            }
+        }
+        // CHORUS: two copies swaying against each other
+        run {
+            val c = patch.voice.chorus
+            val sway = if (c > 0f) kotlin.math.sin(t * (0.45f + 0.4f * c) * 2f * Math.PI.toFloat()) * 0.12f * c else 0f
+            wave(pad, cw - pad, ch * 1.5f, ch * 0.25f, 2f, sway, Ice.white.copy(alpha = if (c > 0f) 0.9f else 0.25f), 0f)
+            if (c > 0f) wave(pad, cw - pad, ch * 1.5f, ch * 0.25f, 2f, -sway, Ice.white.copy(alpha = 0.45f), 0f)
+        }
+        // SUB: a square an octave down, as tall as it is loud
+        run {
+            val s = patch.voice.sub
+            wave(cw + pad, w - pad, ch * 1.5f, ch * 0.35f * (0.15f + 0.85f * s), 1f, (t * 0.5f) % 1f, Ice.orange.copy(alpha = if (s > 0f) 1f else 0.25f), 1f)
+        }
+    }
+}
+
